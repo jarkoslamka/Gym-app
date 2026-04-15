@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Gym Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .folder-bg { background: #1e293b; border-radius: 1.5rem; border: 1px solid #334155; }
+        .hidden { display: none !important; }
+        .active-scale:active { transform: scale(0.96); transition: 0.1s; }
+        
+        .input-main { 
+            background: #0f172a; 
+            border: 1px solid #334155; 
+            color: white; 
+            border-radius: 12px; 
+            padding: 14px; 
+            width: 100%; 
+            font-size: 16px;
+        }
+
+        .select-custom {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2.5' stroke='white'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 14px;
+            padding-right: 40px;
+        }
+
+        .input-small { background: #1e293b; border: 2px solid #475569; color: #ef4444; border-radius: 10px; width: 50px; height: 50px; text-align: center; font-weight: 700; font-size: 18px; }
+        .input-set { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 10px; width: 60px; padding: 8px; text-align: center; font-weight: 700; font-size: 14px; }
+        .history-table { border-collapse: collapse; width: 100%; font-size: 11px; color: #cbd5e1; }
+        .history-table th, .history-table td { border: 1px solid #334155; padding: 8px 4px; text-align: center; }
+        .history-table th { background: #1e293b; color: #ef4444; font-weight: 700; }
+    </style>
+</head>
+<body class="p-4 pb-12">
+
+    <div id="app" class="max-w-md mx-auto">
+        
+        <div id="screen-main">
+            <header class="py-12 text-center">
+                <h1 class="text-5xl font-extrabold italic leading-none text-white uppercase">Gym<br><span class="text-red-500 underline decoration-4 underline-offset-8">Vault</span></h1>
+            </header>
+            <div onclick="navigateTo('folder-weightlifting')" class="folder-bg p-10 flex flex-col items-center justify-center active-scale cursor-pointer border-b-8 border-red-600 shadow-2xl">
+                <span class="text-6xl mb-4">🏋️‍♂️</span>
+                <h2 class="text-2xl font-bold italic">WEIGHT LIFFTING</h2>
+            </div>
+        </div>
+
+        <div id="folder-weightlifting" class="hidden">
+            <header class="py-6 flex justify-between items-center text-slate-500">
+                <button onclick="navigateTo('screen-main')" class="font-bold text-[10px] uppercase tracking-widest">← Domov</button>
+                <div class="text-red-500 font-bold italic text-xs uppercase">Moje plány</div>
+                <div class="w-10"></div>
+            </header>
+            <button onclick="openSetupForNew()" class="w-full bg-red-600 py-5 rounded-2xl font-bold italic mb-8 shadow-xl active-scale text-lg border-b-4 border-red-800 text-white uppercase">+ Nový plán</button>
+            <div id="plans-list" class="space-y-4"></div>
+        </div>
+
+        <div id="screen-setup" class="hidden">
+            <button onclick="navigateTo('folder-weightlifting')" class="text-slate-400 font-bold mb-8 text-[10px] uppercase">← Späť</button>
+            <div class="space-y-4 mb-8">
+                <input type="text" id="plan-name-input" placeholder="Názov plánu" class="input-main border-b-4 border-red-600 italic text-xl text-white">
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="day-select-count" onchange="renderSetup()" class="input-main select-custom font-bold text-sm">
+                        <option value="0">Dni v týždni</option>
+                        <option value="1">1 deň</option>
+                        <option value="2">2 dni</option>
+                        <option value="3">3 dni</option>
+                        <option value="4">4 dni</option>
+                        <option value="5">5 dní</option>
+                        <option value="6">6 dní</option>
+                        <option value="7">7 dní</option>
+                    </select>
+
+                    <select id="week-select-count" class="input-main select-custom font-bold text-sm text-red-500">
+                        <option value="1">1 Týždeň</option>
+                        <option value="2">2 Týždne</option>
+                        <option value="3">3 Týždne</option>
+                        <option value="4" selected>4 Týždne</option>
+                        <option value="5">5 Týždňov</option>
+                        <option value="6">6 Týždňov</option>
+                        <option value="7">7 Týždňov</option>
+                        <option value="8">8 Týždňov</option>
+                        <option value="9">9 Týždňov</option>
+                        <option value="10">10 Týždňov</option>
+                        <option value="11">11 Týždňov</option>
+                        <option value="12">12 Týždňov</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="setup-container" class="space-y-6"></div>
+            <button id="save-plan-btn" onclick="saveFullPlan()" class="hidden w-full bg-blue-600 py-6 rounded-3xl mt-12 font-bold italic text-xl active-scale text-white shadow-lg border-b-4 border-blue-800 uppercase">Uložiť plán ✅</button>
+        </div>
+
+        <div id="screen-select-day" class="hidden">
+            <header class="py-6 flex justify-between items-center text-slate-500">
+                <button onclick="navigateTo('folder-weightlifting')" class="font-bold text-[10px] uppercase tracking-widest">← Zoznam</button>
+            </header>
+            <h2 id="selected-plan-title" class="text-3xl font-bold italic mb-6 text-red-500">---</h2>
+            <div id="days-selection-list" class="grid grid-cols-2 gap-4 mb-8"></div>
+            <hr class="border-slate-800 mb-8">
+            <button onclick="openHistoryDays()" class="w-full py-6 rounded-2xl font-bold italic uppercase tracking-widest border-2 border-slate-700 text-slate-400 active-scale shadow-lg">📈 História progresu</button>
+        </div>
+
+        <div id="screen-select-week" class="hidden">
+            <header class="py-6 flex justify-between items-center text-slate-500">
+                <button onclick="navigateTo('screen-select-day')" class="font-bold text-[10px] uppercase">← Späť</button>
+            </header>
+            <h2 id="week-day-title" class="text-3xl font-bold italic mb-2 text-white">---</h2>
+            <div id="weeks-selection-list" class="space-y-2 pb-6"></div>
+        </div>
+
+        <div id="screen-live" class="hidden">
+            <div class="bg-white rounded-[3rem] p-8 text-slate-900 shadow-2xl mt-4 min-h-[85vh] flex flex-col relative overflow-hidden">
+                <div id="workout-content">
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="live-plan-title" class="text-[9px] font-bold text-slate-300 uppercase italic">---</span>
+                        <div id="progress-dots" class="flex gap-1"></div>
+                    </div>
+                    <p id="live-week-info" class="text-blue-600 text-[10px] font-bold uppercase mb-1 italic">---</p>
+                    <h2 id="live-ex" class="text-3xl font-bold italic leading-tight text-slate-900 mb-8">---</h2>
+                    <div id="live-sets-container" class="space-y-4 mb-8"></div>
+                    <div id="active-buttons" class="grid grid-cols-2 gap-3">
+                        <button onclick="busyGym()" class="bg-slate-100 text-slate-400 py-4 rounded-2xl font-bold text-[11px] uppercase">Busy Gym</button>
+                        <button onclick="nextExercise()" class="bg-green-500 text-white py-4 rounded-2xl font-bold text-[11px] uppercase border-b-4 border-green-700">Hotovo ✅</button>
+                    </div>
+                    <button id="btn-final-finish" onclick="completeWorkout()" class="hidden w-full bg-slate-900 text-white py-6 rounded-2xl font-bold italic text-xl uppercase">Ukončiť 🔥</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-history-days" class="hidden">
+            <header class="py-6"><button onclick="navigateTo('screen-select-day')" class="text-slate-500 font-bold text-[10px] uppercase">← Späť</button></header>
+            <h2 class="text-3xl font-bold italic mb-4 text-white">História</h2>
+            <div id="history-days-list" class="grid grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="screen-history-view" class="hidden">
+            <header class="py-6"><button onclick="navigateTo('screen-history-days')" class="text-slate-500 font-bold text-[10px] uppercase">← Späť</button></header>
+            <h2 id="history-view-title" class="text-2xl font-bold italic mb-6 text-red-500">---</h2>
+            <div class="overflow-x-auto folder-bg p-2 border border-slate-700">
+                <table class="history-table" id="history-table-content"></table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let allStoredPlans = JSON.parse(localStorage.getItem('gv_plans')) || [];
+        let workoutHistory = JSON.parse(localStorage.getItem('gv_history')) || [];
+        let currentWorkoutQueue = [], currentPlanIdx = null, editPlanIdx = null, currentDayIdx = null, currentWeekNum = null, isLocked = false, selectedExIndex = 0;
+
+        function navigateTo(sId) {
+            document.querySelectorAll('#app > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById(sId).classList.remove('hidden');
+            if(sId === 'folder-weightlifting') renderPlansList();
+        }
+
+        function openSetupForNew() {
+            editPlanIdx = null;
+            document.getElementById('plan-name-input').value = '';
+            document.getElementById('day-select-count').value = '0';
+            document.getElementById('week-select-count').value = '4';
+            document.getElementById('setup-container').innerHTML = '';
+            document.getElementById('save-plan-btn').classList.add('hidden');
+            navigateTo('screen-setup');
+        }
+
+        function renderSetup() {
+            const count = document.getElementById('day-select-count').value;
+            const container = document.getElementById('setup-container');
+            container.innerHTML = '';
+            if(count > 0) document.getElementById('save-plan-btn').classList.remove('hidden');
+            for(let i=1; i<=count; i++) {
+                container.innerHTML += `
+                    <div class="folder-bg p-6 border-t-4 border-red-500 day-block">
+                        <input type="text" placeholder="Názov dňa (napr. Nohy)" class="input-main text-center italic day-custom-name mb-4 text-white">
+                        <div class="space-y-4" id="day-list-${i}"></div>
+                        <button onclick="addExRow(${i})" class="w-full mt-4 py-2 border border-dashed border-slate-600 rounded-xl text-[10px] text-slate-500 font-bold uppercase">+ Cvik</button>
+                    </div>`;
+                addExRow(i);
+            }
+        }
+
+        function addExRow(id) {
+            const list = document.getElementById(`day-list-${id}`);
+            const div = document.createElement('div'); 
+            div.className = "flex gap-3 items-center mt-3";
+            div.innerHTML = `<input type="text" placeholder="Cvik" class="flex-1 input-main text-sm ex-name text-white"><input type="number" placeholder="Série" value="3" class="input-small ex-sets"><button onclick="this.parentElement.remove()" class="text-red-500 px-2 font-bold text-xl">×</button>`;
+            list.appendChild(div);
+        }
+
+        function saveFullPlan() {
+            const pTitle = document.getElementById('plan-name-input').value || "Môj plán";
+            const wCount = parseInt(document.getElementById('week-select-count').value);
+            const daysData = [];
+            document.querySelectorAll('.day-block').forEach(block => {
+                const dTitle = block.querySelector('.day-custom-name').value || "Tréning";
+                const exNames = block.querySelectorAll('.ex-name'), exSets = block.querySelectorAll('.ex-sets');
+                const exercises = [];
+                exNames.forEach((n, i) => { if(n.value) exercises.push({ name: n.value, sets: parseInt(exSets[i].value) || 3 }); });
+                if(exercises.length > 0) daysData.push({ dayTitle: dTitle, exercises: exercises });
+            });
+            allStoredPlans.push({ id: Date.now(), planTitle: pTitle, weeks: wCount, days: daysData });
+            localStorage.setItem('gv_plans', JSON.stringify(allStoredPlans));
+            navigateTo('folder-weightlifting');
+        }
+
+        function renderPlansList() {
+            const list = document.getElementById('plans-list'); list.innerHTML = '';
+            allStoredPlans.forEach((p, idx) => {
+                const card = document.createElement('div');
+                card.className = "folder-bg p-6 flex flex-col bg-slate-800 border border-slate-700 active-scale cursor-pointer shadow-lg";
+                card.innerHTML = `<div class="flex justify-between items-center"><h3 class="font-bold italic text-2xl tracking-tighter">${p.planTitle}</h3><span class="bg-red-600 text-[10px] px-2 py-1 rounded-md font-bold text-white uppercase">${p.weeks} týždňov</span></div>`;
+                card.onclick = () => openPlanDetails(idx);
+                list.appendChild(card);
+            });
+        }
+
+        function openPlanDetails(idx) {
+            currentPlanIdx = idx;
+            const p = allStoredPlans[idx];
+            document.getElementById('selected-plan-title').innerText = p.planTitle;
+            const container = document.getElementById('days-selection-list'); container.innerHTML = '';
+            p.days.forEach((d, dIdx) => {
+                const dayCard = document.createElement('div');
+                dayCard.className = "folder-bg p-8 border-l-8 border-red-500 active-scale cursor-pointer text-center";
+                dayCard.innerHTML = `<h4 class="font-bold italic text-xl uppercase">${d.dayTitle}</h4>`;
+                dayCard.onclick = () => openWeekSelection(idx, dIdx);
+                container.appendChild(dayCard);
+            });
+            navigateTo('screen-select-day');
+        }
+
+        function openWeekSelection(pIdx, dIdx) {
+            currentDayIdx = dIdx;
+            const p = allStoredPlans[pIdx], d = p.days[dIdx];
+            document.getElementById('week-day-title').innerText = d.dayTitle;
+            const container = document.getElementById('weeks-selection-list'); container.innerHTML = '';
+            for(let w = 1; w <= p.weeks; w++) {
+                const isDone = workoutHistory.some(h => h.planId === p.id && h.dayTitle === d.dayTitle && h.week === w);
+                const row = document.createElement('div');
+                row.className = `folder-bg p-5 flex justify-between items-center active-scale cursor-pointer border ${isDone ? 'border-green-600 opacity-80' : 'border-slate-700'}`;
+                row.innerHTML = `<span class="font-bold italic">Týždeň ${w} ${isDone ? '✅' : ''}</span><span class="text-red-500 font-bold text-[10px] uppercase">${isDone ? 'Prezerať' : 'Štart'} →</span>`;
+                row.onclick = () => startWorkout(pIdx, dIdx, w);
+                container.appendChild(row);
+            }
+            navigateTo('screen-select-week');
+        }
+
+        function startWorkout(pIdx, dIdx, wN) {
+            currentWeekNum = wN; selectedExIndex = 0;
+            const plan = allStoredPlans[pIdx]; const day = plan.days[dIdx];
+            currentWorkoutQueue = day.exercises.map((e, idx) => ({ ...e, id: idx, completed: false, data: Array.from({length: e.sets}, () => ({kg: '', reps: ''})) }));
+            document.getElementById('live-plan-title').innerText = plan.planTitle;
+            document.getElementById('live-week-info').innerText = "Týždeň: " + wN;
+            navigateTo('screen-live');
+            updateUI();
+        }
+
+        function updateUI() {
+            const ex = currentWorkoutQueue[selectedExIndex];
+            document.getElementById('live-ex').innerText = ex ? ex.name : "Hotovo";
+            const container = document.getElementById('live-sets-container'); container.innerHTML = '';
+            if (ex) {
+                ex.data.forEach((set, i) => {
+                    container.innerHTML += `<div class="flex justify-between items-center border-b border-slate-100 pb-3"><div class="font-bold text-[9px] text-slate-400 uppercase">Séria ${i+1}</div><div class="flex gap-2"><input type="number" oninput="updateVal(${selectedExIndex}, ${i}, 'kg', this.value)" placeholder="kg" class="input-set"><input type="number" oninput="updateVal(${selectedExIndex}, ${i}, 'reps', this.value)" placeholder="op" class="input-set"></div></div>`;
+                });
+            }
+            const anyLeft = currentWorkoutQueue.some(ex => !ex.completed);
+            document.getElementById('active-buttons').classList.toggle('hidden', !anyLeft);
+            document.getElementById('btn-final-finish').classList.toggle('hidden', anyLeft);
+        }
+
+        function updateVal(exIdx, setIdx, field, val) { currentWorkoutQueue[exIdx].data[setIdx][field] = val; }
+        function nextExercise() { 
+            currentWorkoutQueue[selectedExIndex].completed = true; 
+            selectedExIndex++; 
+            if(selectedExIndex >= currentWorkoutQueue.length) selectedExIndex = currentWorkoutQueue.length;
+            updateUI(); 
+        }
+        function busyGym() { let current = currentWorkoutQueue.splice(selectedExIndex, 1)[0]; currentWorkoutQueue.push(current); updateUI(); }
+
+        function completeWorkout() {
+            const plan = allStoredPlans[currentPlanIdx];
+            const day = plan.days[currentDayIdx];
+            workoutHistory.push({ planId: plan.id, dayTitle: day.dayTitle, week: currentWeekNum, exercises: currentWorkoutQueue });
+            localStorage.setItem('gv_history', JSON.stringify(workoutHistory));
+            navigateTo('folder-weightlifting');
+        }
+
+        renderPlansList();
+    </script>
+</body>
+</html>
